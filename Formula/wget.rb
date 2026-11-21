@@ -1,51 +1,75 @@
 class Wget < Formula
   desc "Internet file retriever"
   homepage "https://www.gnu.org/software/wget/"
-  url "https://ftp.gnu.org/gnu/wget/wget-1.21.2.tar.gz"
-  sha256 "e6d4c76be82c676dd7e8c61a29b2ac8510ae108a810b5d1d18fc9a1d2c9a2497"
   license "GPL-3.0-or-later"
+  revision 2
+  compatibility_version 1
+
+  stable do
+    url "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
+    mirror "https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz"
+    sha256 "766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784"
+
+    # Backport support for OpenSSL 4
+    patch do
+      url "https://gitlab.com/gnuwget/wget/-/commit/aaec8d52a06c46eeab570b8ef3e10760ebc66b7a.diff"
+      sha256 "96aa2923ce9a12dbc2c82969705da4f72792816b087dbee19c04cd2cb2769ea8"
+      type :backport
+    end
+  end
 
   bottle do
-    sha256 arm64_monterey: "571ef7b59ebab2aa947485aa33bf612d001d51f5bbc89b59d00ac39712b846c8"
-    sha256 arm64_big_sur:  "4f8b66c5f181f01064522a80bfda72eabddd47299a8b88bc7d0022c457e72594"
-    sha256 monterey:       "b6d6f422e3c4db0607caf5fc91dba4fb19b3c52883d7a012c9fc11b872b14bad"
-    sha256 big_sur:        "7a8e6512e0890076b9ebc4f8db6165d70b4bd05e04dfc0491519ba3c91a5c21e"
-    sha256 catalina:       "3b191bb28b5011e7a105ae76427f6dd21a1e12c33da2273b7e01ef2110f0f375"
-    sha256 mojave:         "e0d4b68c9e5abeaa6395241c43307c4bbd26133cd63d136321974535788c37e9"
-    sha256 x86_64_linux:   "1c102dc1129e508f7788824ea6ef4db4656fbab2a6a4b54419689925a5ed6855"
+    sha256 arm64_golden_gate: "d89ea78fbc8ec79a80d52c7dcaa28e50c2bb435acd1470ee2cae4ef7646eff7e"
+    sha256 arm64_tahoe:       "38024004cafd418d1ce2e2cd6b11ecf8a5e6a24d2641ba624dd016bb650d2240"
+    sha256 arm64_sequoia:     "899cfc98a094aa22f54d7b46762f2e9529dfa621bc2103d2612747ad251c633c"
+    sha256 tahoe:             "946f4d0b4da46e94b298aa769b2fc2c7a032f31b497297224e15ee947a4b684a"
+    sha256 arm64_linux:       "ba2ac22093f8e594a55574c7bf86a488dfe0a539faf5370d20fab3a3872d4254"
+    sha256 x86_64_linux:      "32d971ac2d28eb31c50812004d459c597fbdd6691db82129e244b5e80c06f952"
   end
 
   head do
-    url "https://git.savannah.gnu.org/git/wget.git"
+    url "https://git.savannah.gnu.org/git/wget.git", branch: "master"
 
     depends_on "autoconf" => :build
     depends_on "automake" => :build
     depends_on "xz" => :build
-    depends_on "gettext"
   end
 
-  depends_on "pkg-config" => :build
+  depends_on "pkgconf" => :build
   depends_on "libidn2"
-  depends_on "openssl@1.1"
+  depends_on "libpsl"
+  depends_on "openssl@4"
+
+  on_macos do
+    depends_on "gettext"
+    depends_on "libunistring"
+  end
 
   on_linux do
     depends_on "util-linux"
+    depends_on "zlib-ng-compat"
   end
+
+  # Test downloads from the network
+  allow_network_access! :test
 
   def install
     system "./bootstrap", "--skip-po" if build.head?
-    system "./configure", "--prefix=#{prefix}",
-                          "--sysconfdir=#{etc}",
+    system "./configure", "--sysconfdir=#{etc}",
                           "--with-ssl=openssl",
-                          "--with-libssl-prefix=#{Formula["openssl@1.1"].opt_prefix}",
+                          "--with-libssl-prefix=#{formula_opt_prefix("openssl@4")}",
                           "--disable-pcre",
                           "--disable-pcre2",
-                          "--without-libpsl",
-                          "--without-included-regex"
+                          "--with-libpsl",
+                          "--without-included-regex",
+                          *std_configure_args
     system "make", "install"
   end
 
   test do
-    system bin/"wget", "-O", "/dev/null", "https://google.com"
+    system bin/"wget", "-O", File::NULL, "https://google.com"
+
+    # Verify PSL support is built in via libpsl
+    assert_match "+psl", shell_output("#{bin}/wget --version")
   end
 end
