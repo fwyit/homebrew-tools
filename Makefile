@@ -47,7 +47,8 @@ new-bottle:
 nb: new-bottle
 build-only:
 	@test -e Formula/$(n).rb || ( echo "请先执行make cp" && exit 2 )
-	@brew install --build-bottle fwyit/tools/$n
+	@brew --list --formula fwyit/tools/$n &2>/dev/null && a=reinstall || a=build ; brew $$a --build-bottle fwyit/tools/$n
+bo: build-only
 build:	build-only new-bottle ## 快速进行本地构建
 b: build
 
@@ -80,7 +81,7 @@ openresty:
 	# git checkout refs/remotes/openresty/master Formula
 	grep openresty/brew  Formula/*.rb| grep depends_on | cut -d':' -f1 | sort | uniq | xargs sed -i '' 's@openresty/brew@fwyit/tools@g'
 
-prd: patch un cp build
+prd: patch cp build
 
 build-all:	# 快速批量构建某个应用及其依赖
 	@caffeinate -i &  p=$$!; for n in `brew deps --missing --include-build -n $n` $n; do echo "==== 准备更新 $$n"; $(MAKE) prd n=$$n || (echo "!!! 安装依赖 $$n 失败，任意键继续" && read); done; kill $$p
