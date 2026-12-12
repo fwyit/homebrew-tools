@@ -9,12 +9,13 @@ class Zstd < Formula
   head "https://github.com/facebook/zstd.git", branch: "dev"
 
   bottle do
-    sha256 cellar: :any,                 arm64_monterey: "dea9b5e2d3ca1c6aec6a1fadefeb615115c6cf6fb8482e9addb9ed23691c6ce7"
-    sha256 cellar: :any,                 arm64_big_sur:  "17089f121b426d5eccbf42e7f420227a4eec3a7f8915074c399e4af76f53cd84"
-    sha256 cellar: :any,                 monterey:       "92089ac665de71072f944a106df3f2ab510470c5ee9dafe3a223ee6dfab8b707"
-    sha256 cellar: :any,                 big_sur:        "7a86804ef138928d6a5faed965ac23b3c0d9609231ff6f5e0a4702cc0b322a5c"
-    sha256 cellar: :any,                 catalina:       "e5e739bbf409053a990217d7a61a01a172a1cc471068817707b987ef72ce28f2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "61bb93ed3485d643f87f86817dbed7c3922ecc0eedc74635b3db3b29e7dfdabe"
+    sha256 cellar: :any,                 arm64_monterey:  "dea9b5e2d3ca1c6aec6a1fadefeb615115c6cf6fb8482e9addb9ed23691c6ce7"
+    sha256 cellar: :any,                 arm64_big_sur:   "17089f121b426d5eccbf42e7f420227a4eec3a7f8915074c399e4af76f53cd84"
+    sha256 cellar: :any,                 tahoe:           "f7feed7edb484d77fab812e0244da6439e7c467ab7ec28fb9764c8c9c0e5ac58"
+    sha256 cellar: :any,                 monterey:        "92089ac665de71072f944a106df3f2ab510470c5ee9dafe3a223ee6dfab8b707"
+    sha256 cellar: :any,                 big_sur:         "7a86804ef138928d6a5faed965ac23b3c0d9609231ff6f5e0a4702cc0b322a5c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:    "61bb93ed3485d643f87f86817dbed7c3922ecc0eedc74635b3db3b29e7dfdabe"
+    sha256 cellar: :any,                 x86_64_catalina: "e5e739bbf409053a990217d7a61a01a172a1cc471068817707b987ef72ce28f2"
   end
 
   depends_on "cmake" => :build
@@ -26,6 +27,7 @@ class Zstd < Formula
       system "cmake", "-S", ".", "-B", "builddir",
                       "-DZSTD_BUILD_CONTRIB=ON",
                       "-DCMAKE_INSTALL_RPATH=#{rpath}",
+                      "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
                       *std_cmake_args
       system "cmake", "--build", "builddir"
       system "cmake", "--install", "builddir"
