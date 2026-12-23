@@ -8,9 +8,9 @@ class UnionfsFuse < Formula
   license "BSD-3-Clause"
 
   bottle do
-    root_url "https://ghcr.io/v2/gromgit/fuse"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7dbb37810c74de0430f67f304e008868ba51b16a07cce3f1bbcce9f021dbb2af"
     sha256 cellar: :any_skip_relocation, arm64_sequoia: "cc0f4624d9699b5049a5c6f9aaf8745a7727f097b2aed85eed8051fe7399b215"
+    sha256 cellar: :any_skip_relocation, tahoe:         "e1592a5cae82a61e7fd808fb27cb2e86493b36e6b87e5ab3ca2b3718ff2d2e9f"
   end
 
   depends_on "cmake" => :build
